@@ -4,6 +4,7 @@ import { config } from "../config.js";
 import { enlargeImage } from "../images/enlargeImage.js";
 import { validateImage } from "../images/validateImage.js";
 import { photoShareUrl } from "../photoShare.js";
+import { uploadRemotePhoto } from "../remotePhotoShare.js";
 import { saveGeneratedImage } from "../services/outputStore.js";
 
 export function createUpscaleRouter(): Router {
@@ -23,7 +24,11 @@ export function createUpscaleRouter(): Router {
       let shareUrl: string | null = null;
       try {
         const saved = await saveGeneratedImage(enlarged.bytes, enlarged.mimeType);
-        if (saved) shareUrl = photoShareUrl(saved);
+        if (config.photoShareRemoteUrl) {
+          shareUrl = await uploadRemotePhoto(enlarged.bytes, enlarged.mimeType);
+        } else if (saved) {
+          shareUrl = photoShareUrl(saved);
+        }
       } catch (saveError) {
         const message = saveError instanceof Error ? saveError.message : "Output save failed.";
         console.error(`[output] ${message}`);

@@ -7,6 +7,7 @@ dist/
 !**/.env.example
 outputs/**
 !outputs/.gitkeep
+photo-service/photos/**
 server/logs/**
 !server/logs/.gitkeep
 .DS_Store

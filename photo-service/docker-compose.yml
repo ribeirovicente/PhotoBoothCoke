@@ -1,0 +1,19 @@
+services:
+  photo-service:
+    build:
+      context: https://github.com/ribeirovicente/PhotoBoothCoke.git#main
+      dockerfile: photo-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      PUBLIC_ORIGIN: https://fotos.divergente.tech
+      UPLOAD_TOKEN: ${UPLOAD_TOKEN:?set UPLOAD_TOKEN in the project environment}
+      PHOTO_STORAGE_DIR: /data/photos
+    volumes:
+      - photo-data:/data/photos
+    ports:
+      - "3000:3000"
+
+volumes:
+  photo-data:

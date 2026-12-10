@@ -167,6 +167,8 @@ The live webcam overlay uses a circular mask sized to fill the snow globe interi
 
 The QR code opens a mobile page with the final photo and a download button. The phone and Windows totem must be on the same network when using the automatic local address. Permit inbound TCP `3002` in Windows Firewall and test the QR code on a real phone before the event. The server binds only the read-only photo delivery page to that port; the generation API remains on `127.0.0.1:3001`. If the local address is unavailable, or `SAVE_OUTPUT_IMAGES=false`, the result keeps its direct download button but does not show a QR code. To serve photos over the internet, publish the photo delivery port behind an HTTPS reverse proxy and set `PHOTO_SHARE_PUBLIC_URL` to that public origin. Shared photos remain in `outputs/YYYY-MM-DD/` until the operator removes them; anyone with the unguessable link can download one.
 
+A separate [public photo service](docs/photo-sharing-web.md) is prepared for hosting on a Hostinger VPS with EasyPanel. It stores final images on a persistent volume and serves them over HTTPS. Set `PHOTO_SHARE_REMOTE_URL=https://fotos.divergente.tech` and the matching `PHOTO_SHARE_UPLOAD_TOKEN` in the Windows server environment after the public service is deployed; the QR code will then use the public URL format `cocacolanatal-<uuid>.<formato>`.
+
 **New session** drops the photos from the page and returns to the start screen.
 
 There is a reserved step between style selection and the camera so payment can be added later. Printing can be added later from the result actions. Neither is implemented.

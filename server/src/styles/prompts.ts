@@ -1,4 +1,5 @@
-export const BASE_IDENTITY_PROMPT = `You are editing a real photograph of real people.
+function identityPrompt(preserveSnowGlobeReference: boolean): string {
+  return `You are editing a real photograph of real people.
 
 Every person in the generated image must remain clearly recognizable as the same individual shown in the source photograph. This applies to a single person, a pair, a small group, or a larger group of up to ten or more people.
 
@@ -14,7 +15,9 @@ Do not significantly beautify, age, de-age or change the ethnicity of any person
 
 Maintain realistic human anatomy for every person.
 
-Change clothing, accessories, environment and lighting. Leave the face, hair and body alone.
+${preserveSnowGlobeReference
+    ? "Preserve original clothing, faces, hair and body. Change only the environment and lighting."
+    : "Change clothing, accessories, environment and lighting. Leave the face, hair and body alone."}
 
 The people must look like the original people genuinely present in the requested environment, even when the setting is fantastical or editorial.
 
@@ -23,9 +26,13 @@ Realistic facial detail and believable anatomy.
 High-quality art direction and lighting.
 The variation prompt decides whether the surroundings are cinematic, editorial, or surreal.
 High detail.
-No text.
-No logos.
-No watermarks.`;
+${preserveSnowGlobeReference
+    ? "Preserve the existing Coca-Cola lettering on the reference plaque. No other text, logos or watermarks."
+    : "No text.\nNo logos.\nNo watermarks."}`;
+}
+
+export const BASE_IDENTITY_PROMPT = identityPrompt(false);
+export const SNOW_GLOBE_IDENTITY_PROMPT = identityPrompt(true);
 
 export const GROUP_CONSISTENCY_PROMPT = `Count every person who is visible in the source photograph, including people at the edge and people who are partly cropped.
 
@@ -43,7 +50,8 @@ Apply the requested clothing, setting, and lighting to each person in a way that
 
 If a tight portrait would crop someone out, widen the framing so the whole group remains visible.`;
 
-export const OUTPUT_REQUIREMENTS = `Return one final transformed image of the same people who are in the source.
+function outputRequirements(preserveSnowGlobeReference: boolean): string {
+  return `Return one final transformed image of the same people who are in the source.
 
 Do not generate a collage.
 
@@ -51,13 +59,17 @@ Do not create before-and-after layouts.
 
 Do not add captions.
 
-Do not add typography.
+${preserveSnowGlobeReference
+    ? "Do not add typography outside the existing Coca-Cola plaque."
+    : "Do not add typography."}
 
 Do not add borders.
 
 Do not add watermarks.
 
-Do not add branding.
+${preserveSnowGlobeReference
+    ? "Preserve the existing Coca-Cola branding on the plaque exactly."
+    : "Do not add branding."}
 
 Keep every original person's face, hair and body shape clearly recognizable.
 
@@ -66,10 +78,17 @@ If several people are present, all of them stay in the frame together.
 Compose the photograph for the requested print shape, filling that frame edge to edge.
 Keep every person fully in the frame.
 Do not leave empty borders above or beside the group.`;
+}
 
-export const FACE_LOCK_PROMPT = `Identity lock. This overrides every costume instruction above.
+export const OUTPUT_REQUIREMENTS = outputRequirements(false);
+export const SNOW_GLOBE_OUTPUT_REQUIREMENTS = outputRequirements(true);
 
-Treat the source face as fixed. Edit the clothes and the place around it.
+function faceLockPrompt(preserveSourceClothing: boolean): string {
+  return `Identity lock. This overrides every costume instruction above.
+
+${preserveSourceClothing
+    ? "Treat the source face and clothing as fixed. Edit the place around them."
+    : "Treat the source face as fixed. Edit the clothes and the place around it."}
 
 For every person, match the source exactly on face shape, eyes, eyebrows, nose, lips, jaw, ears, skin tone, apparent age, moles, wrinkles, facial hair, hairline, hair length and hair colour.
 
@@ -82,6 +101,10 @@ Do not change body size, weight or proportions.
 
 Someone who knows each person must recognize them immediately.
 If a costume idea conflicts with the face, keep the face and simplify the costume.`;
+}
+
+export const FACE_LOCK_PROMPT = faceLockPrompt(false);
+export const SNOW_GLOBE_FACE_LOCK_PROMPT = faceLockPrompt(true);
 
 export const DRAG_QUEEN_WOMAN_PROMPT = `Drag queen exception. For this style only, present every person as a woman in a gown. The face itself stays a close copy of the source.
 
@@ -460,7 +483,9 @@ For the snow-globe use the reference image provided. The globe must have believa
 
 Treat the reference as one continuous physical set: keep the same background features behind the glass, including their position, scale, perspective, color and lighting, continuous with the scenery immediately outside the globe. The apparent background within the glass outline is the Christmas room behind the globe, including its pale back wall, fireplace and decorations, not a miniature landscape enclosed by the glass. Only the people, foreground snow and sparse falling snow are inside the glass. There must be no extra forest, mountains, aurora sky or miniature landscape inside the globe. Any trees, mountains, the fireplace, walls and decorative lights seen through the transparent globe must line up with those outside it wherever they remain visible. Do not invent a separate scene inside the globe, duplicate background objects, or move them to a different location. Allow subtle glass refraction and reflections to bend or soften the view naturally, and let the people and snow occlude it where appropriate. Preserve realistic depth and photographic integration rather than making the glass look like a flat cutout.
 
-Match the people to the scene with warm, realistic light and clean edges. Make this feel like a polished physical snow-globe photograph, not a flat cutout pasted over a background. Compose edge to edge for a 9:16 portrait print.`;
+Match the people to the scene with warm, realistic light and clean edges. Make this feel like a polished physical snow-globe photograph, not a flat cutout pasted over a background. Compose edge to edge for a 9:16 portrait print.
+
+The final red plaque must retain the white Coca-Cola script exactly as shown in Image 2; do not leave the plaque blank.`;
 
 export const HALLOWEEN_PROMPT = `Turn the people into playful Halloween characters, such as an elegant vampire, a witch or a wizard.
 

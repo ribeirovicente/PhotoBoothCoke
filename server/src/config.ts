@@ -122,6 +122,8 @@ export const config = {
   port: readPort("PORT", 3001),
   photoSharePort: readPort("PHOTO_SHARE_PORT", 3002),
   photoSharePublicUrl: readString("PHOTO_SHARE_PUBLIC_URL", ""),
+  photoShareRemoteUrl: readString("PHOTO_SHARE_REMOTE_URL", ""),
+  photoShareUploadToken: readString("PHOTO_SHARE_UPLOAD_TOKEN", ""),
   imageProvider,
   openaiApiKey: process.env.OPENAI_API_KEY?.trim() ?? "",
   openaiModel,

@@ -19,6 +19,10 @@ const server = app.listen(config.port, "127.0.0.1", () => {
 server.requestTimeout = config.timeoutMs + 15_000;
 server.headersTimeout = config.timeoutMs + 20_000;
 
-createPhotoShareApp().listen(config.photoSharePort, "0.0.0.0", () => {
-  console.info(`  Photo sharing: ${photoShareBaseUrl() ?? "no local network address detected"}`);
-});
+if (!config.photoShareRemoteUrl) {
+  createPhotoShareApp().listen(config.photoSharePort, "0.0.0.0", () => {
+    console.info(`  Photo sharing: ${photoShareBaseUrl() ?? "no local network address detected"}`);
+  });
+} else {
+  console.info(`  Photo sharing: remote upload to ${config.photoShareRemoteUrl}`);
+}
