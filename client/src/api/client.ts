@@ -65,12 +65,14 @@ export async function requestPortraits(input: {
   styleId: string;
   sessionId: string;
   signal: AbortSignal;
+  singleResult?: boolean;
 }): Promise<GeneratedPhoto[]> {
   const form = new FormData();
   const filename = input.image.type === "image/png" ? "capture.png" : input.image.type === "image/webp" ? "capture.webp" : "capture.jpg";
   form.append("image", input.image, filename);
   form.append("styleId", input.styleId);
   form.append("sessionId", input.sessionId);
+  if (input.singleResult) form.append("singleResult", "true");
 
   let response: Response;
   try {

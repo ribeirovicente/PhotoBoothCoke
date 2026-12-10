@@ -24,7 +24,7 @@ const PUBLIC_MESSAGES: Record<ErrorCode, string> = {
   malformed_image: "We couldn't read that photo. Please retake it and try again.",
   unknown_style: "That style is not available. Please choose another one.",
   invalid_api_key: "We couldn't create your photo. Please try again.",
-  plan_required: "Image generation isn't included in this API plan. Enable billing for the Gemini project, then try again.",
+  plan_required: "Image generation isn't included in this API plan. Check billing for the selected provider, then try again.",
   rate_limit: "The booth is busy right now. Please wait a moment and try again.",
   timeout: "This portrait is taking too long. Please try again.",
   provider_unavailable: "We couldn't create your photo. Please try again.",

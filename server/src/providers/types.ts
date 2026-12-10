@@ -8,6 +8,7 @@ export interface GenerationOptions {
   aspectRatio: string;
   imageSize: string;
   timeoutMs: number;
+  referenceImage?: SourceImage;
 }
 
 export interface GeneratedImage {
@@ -17,8 +18,7 @@ export interface GeneratedImage {
 
 /**
  * Provider boundary for portrait transformation.
- * Gemini is the first implementation. Later providers can be added
- * without changing the HTTP route or the booth UI.
+ * Providers share the same generation route and booth UI.
  */
 export interface ImageGenerationProvider {
   readonly name: string;

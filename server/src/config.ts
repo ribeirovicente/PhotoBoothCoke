@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url";
 const serverRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = path.resolve(serverRoot, "..");
 
-dotenv.config({ path: path.join(serverRoot, ".env") });
+// Explicit kiosk configuration wins over keys inherited from another Windows process.
+dotenv.config({ path: path.join(serverRoot, ".env"), override: true });
 
 const ASPECT_RATIOS = new Set([
   "1:1",
@@ -26,6 +27,8 @@ const ASPECT_RATIOS = new Set([
 ]);
 
 const IMAGE_SIZES = new Set(["512", "1K", "2K", "4K"]);
+const IMAGE_PROVIDERS = new Set(["gemini", "openai"]);
+const OPENAI_IMAGE_SIZES = new Set(["864x1536", "1152x2048"]);
 
 const IMAGE_LONG_EDGE: Record<string, number> = {
   "512": 512,
@@ -90,6 +93,7 @@ export const paths = {
   repoRoot,
   outputs: path.join(repoRoot, "outputs"),
   clientDist: path.join(repoRoot, "client", "dist"),
+  snowGlobeScene: path.join(repoRoot, "client", "public", "totem", "christmas-scene.webp"),
   logs: path.join(serverRoot, "logs"),
   // Keep this outside the release folder so operator settings survive updates.
   settingsFile: path.resolve(serverRoot, readString("BOOTH_SETTINGS_FILE", "settings.json")),
@@ -98,7 +102,12 @@ export const paths = {
 /** Sales demo pictures, shown from the staff menu. Defaults to a "gallery" folder next to the settings file. */
 export const galleryDir = path.resolve(serverRoot, readString("BOOTH_GALLERY_DIR", path.join(path.dirname(paths.settingsFile), "gallery")));
 
-const imageSize = readChoice("GEMINI_IMAGE_SIZE", "1K", IMAGE_SIZES);
+const imageProvider = readChoice("IMAGE_PROVIDER", "openai", IMAGE_PROVIDERS) as "gemini" | "openai";
+const openaiModel = readString("OPENAI_IMAGE_MODEL", "gpt-image-2.6-sunburst");
+const geminiModel = readString("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image");
+const imageSize = imageProvider === "openai"
+  ? readChoice("OUTPUT_IMAGE_SIZE", "2K", IMAGE_SIZES)
+  : readChoice("GEMINI_IMAGE_SIZE", "1K", IMAGE_SIZES);
 const requestedPreviewSize = readChoice("GEMINI_PREVIEW_SIZE", "1K", IMAGE_SIZES);
 
 export function longEdgeForSize(size: string): number {
@@ -111,12 +120,21 @@ export function longEdgeForSize(size: string): number {
 
 export const config = {
   port: readPort("PORT", 3001),
+  imageProvider,
+  openaiApiKey: process.env.OPENAI_API_KEY?.trim() ?? "",
+  openaiModel,
+  openaiImageSize: readChoice("OPENAI_IMAGE_SIZE", "864x1536", OPENAI_IMAGE_SIZES),
   geminiApiKey: process.env.GEMINI_API_KEY?.trim() ?? "",
-  geminiModel: readString("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image"),
+  geminiModel,
+  generationModel: imageProvider === "openai" ? openaiModel : geminiModel,
   saveOutputImages: readBoolean("SAVE_OUTPUT_IMAGES", true),
   saveSourceImages: readBoolean("SAVE_SOURCE_IMAGES", false),
-  timeoutMs: readPositiveInt("GEMINI_TIMEOUT_MS", 120_000),
-  aspectRatio: readChoice("GEMINI_IMAGE_ASPECT_RATIO", "5:4", ASPECT_RATIOS),
+  timeoutMs: imageProvider === "openai"
+    ? readPositiveInt("OPENAI_TIMEOUT_MS", 120_000)
+    : readPositiveInt("GEMINI_TIMEOUT_MS", 120_000),
+  aspectRatio: imageProvider === "openai"
+    ? "9:16"
+    : readChoice("GEMINI_IMAGE_ASPECT_RATIO", "5:4", ASPECT_RATIOS),
   imageSize,
   previewImageSize: longEdgeForSize(requestedPreviewSize) > longEdgeForSize(imageSize)
     ? imageSize

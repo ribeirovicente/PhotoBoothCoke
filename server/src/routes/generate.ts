@@ -1,6 +1,7 @@
 import { Router } from "express";
+import fs from "node:fs/promises";
 import multer from "multer";
-import { config } from "../config.js";
+import { config, paths } from "../config.js";
 import { AppError, ErrorCode } from "../errors.js";
 import { validateImage } from "../images/validateImage.js";
 import type { ImageGenerationProvider, SourceImage } from "../providers/types.js";
@@ -36,7 +37,13 @@ export function createGenerateRouter(provider: ImageGenerationProvider): Router 
       const image = validateImage(req.file);
       const sessionId = readSessionId(req.body);
       const source = { bytes: image.bytes, mimeType: image.mimeType };
-      const { imageCount } = await getSettings();
+      const referenceImage: SourceImage | undefined = style.id === "snow-globe" && provider.name === "openai"
+        ? { bytes: await fs.readFile(paths.snowGlobeScene), mimeType: "image/webp" }
+        : undefined;
+      const { imageCount: configuredImageCount } = await getSettings();
+      const imageCount = isRecord(req.body) && req.body.singleResult === "true"
+        ? 1
+        : configuredImageCount;
 
       const settled = await Promise.allSettled(
         PORTRAIT_VARIATIONS.slice(0, imageCount).map((_variation, index) =>
@@ -45,6 +52,7 @@ export function createGenerateRouter(provider: ImageGenerationProvider): Router 
             styleId: style.id,
             prompt: styleService.buildPrompt(style, variationForStyle(style.id, index)),
             source,
+            referenceImage,
             sourceWidth: image.size.width,
             sourceHeight: image.size.height,
             sessionId,
@@ -124,6 +132,7 @@ async function renderVariation(input: {
   styleId: string;
   prompt: string;
   source: SourceImage;
+  referenceImage: SourceImage | undefined;
   sourceWidth: number;
   sourceHeight: number;
   sessionId: string | undefined;
@@ -132,10 +141,11 @@ async function renderVariation(input: {
   const started = performance.now();
   try {
     const generated = await input.provider.generateImage(input.source, input.prompt, {
-      model: config.geminiModel,
+      model: config.generationModel,
       aspectRatio: config.aspectRatio,
       imageSize: config.previewImageSize,
       timeoutMs: config.timeoutMs,
+      ...(input.referenceImage ? { referenceImage: input.referenceImage } : {}),
     });
     const durationMs = Math.round(performance.now() - started);
     const generatedAt = new Date().toISOString();
@@ -143,7 +153,7 @@ async function renderVariation(input: {
     await logGeneration({
       timestamp: generatedAt,
       style: input.styleId,
-      model: config.geminiModel,
+      model: config.generationModel,
       durationMs,
       success: true,
       sourceWidth: input.sourceWidth,
@@ -164,7 +174,7 @@ async function renderVariation(input: {
       mimeType: generated.mimeType,
       metadata: {
         styleId: input.styleId,
-        model: config.geminiModel,
+        model: config.generationModel,
         durationMs,
         sourceWidth: input.sourceWidth,
         sourceHeight: input.sourceHeight,
@@ -178,7 +188,7 @@ async function renderVariation(input: {
     await logGeneration({
       timestamp: new Date().toISOString(),
       style: input.styleId,
-      model: config.geminiModel,
+      model: config.generationModel,
       durationMs,
       success: false,
       sourceWidth: input.sourceWidth,

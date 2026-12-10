@@ -1,22 +1,70 @@
-import { useEffect, useState } from "react";
-import type { CapturedPhoto } from "../types";
+import { useEffect, useRef, useState } from "react";
+import { GenerateClientError, requestPortraits, upscalePortrait } from "../api/client";
+import type { CapturedPhoto, GeneratedPhoto } from "../types";
 import { TotemCamera } from "./TotemCamera";
 
-type TotemStep = "welcome" | "camera" | "review" | "preview";
+type TotemStep = "welcome" | "camera" | "review" | "generating" | "result";
+
+const ERROR_MESSAGES: Record<string, string> = {
+  invalid_api_key: "A chave da OpenAI não foi aceita. Verifique a configuração do servidor.",
+  plan_required: "A geração de imagens não está disponível nesta conta. Verifique o faturamento da OpenAI.",
+  rate_limit: "O serviço está ocupado. Aguarde um momento e tente novamente.",
+  timeout: "A geração demorou demais. Tente novamente.",
+  image_too_large: "A foto ficou grande demais. Tire outra foto.",
+  malformed_image: "Não foi possível ler a foto. Tire outra foto.",
+};
 
 export function TotemApp() {
   const [step, setStep] = useState<TotemStep>("welcome");
   const [photo, setPhoto] = useState<CapturedPhoto | null>(null);
+  const [result, setResult] = useState<GeneratedPhoto | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const generationRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const previousTitle = document.title;
     document.title = "Natal no Globo | Totem";
-    return () => { document.title = previousTitle; };
+    return () => {
+      generationRef.current?.abort();
+      document.title = previousTitle;
+    };
   }, []);
 
   function reset(): void {
+    generationRef.current?.abort();
+    generationRef.current = null;
     setPhoto(null);
+    setResult(null);
+    setError(null);
     setStep("welcome");
+  }
+
+  async function generate(): Promise<void> {
+    if (!photo || generationRef.current) return;
+    const controller = new AbortController();
+    generationRef.current = controller;
+    setError(null);
+    setStep("generating");
+    try {
+      const images = await requestPortraits({
+        image: photo.blob,
+        styleId: "snow-globe",
+        sessionId: crypto.randomUUID(),
+        signal: controller.signal,
+        singleResult: true,
+      });
+      const enlarged = await upscalePortrait(images[0], controller.signal);
+      if (generationRef.current !== controller) return;
+      setResult(enlarged);
+      setStep("result");
+    } catch (cause) {
+      if (controller.signal.aborted || generationRef.current !== controller) return;
+      const code = cause instanceof GenerateClientError ? cause.code : "unknown";
+      setError(ERROR_MESSAGES[code] ?? "Não foi possível gerar sua imagem. Tente novamente.");
+      setStep("review");
+    } finally {
+      if (generationRef.current === controller) generationRef.current = null;
+    }
   }
 
   return (
@@ -38,6 +86,7 @@ export function TotemApp() {
 
       {step === "camera" ? <TotemCamera onBack={reset} onCaptured={(captured) => {
         setPhoto(captured);
+        setError(null);
         setStep("review");
       }} /> : null}
 
@@ -46,23 +95,38 @@ export function TotemApp() {
           <div className="totem-topbar"><button type="button" className="totem-back" onClick={() => setStep("camera")}>← Voltar</button><span>PASSO 2 DE 3</span></div>
           <header className="totem-heading"><p className="totem-kicker">CONFIRA SUA FOTO</p><h1>Gostou desta foto?</h1><p>Você pode tirar outra antes de continuar.</p></header>
           <img className="totem-review-photo" src={photo.dataUrl} alt="Foto capturada" />
+          {error ? <p className="totem-notice" role="alert">{error}</p> : null}
           <div className="totem-bottom-actions">
-            <button type="button" className="totem-button totem-button-primary" onClick={() => setStep("preview")}>Continuar</button>
+            <button type="button" className="totem-button totem-button-primary" onClick={() => void generate()}>Gerar imagem de Natal</button>
             <button type="button" className="totem-button totem-button-outline" onClick={() => setStep("camera")}>Tirar outra</button>
           </div>
         </section>
       ) : null}
 
-      {step === "preview" && photo ? (
-        <section className="totem-preview" aria-label="Prévia do cenário">
-          <div className="totem-topbar"><button type="button" className="totem-back" onClick={() => setStep("review")}>← Voltar</button><span>PASSO 3 DE 3</span></div>
-          <div className="totem-preview-photo"><img src={photo.dataUrl} alt="Sua foto posicionada no globo" /></div>
-          <div className="totem-preview-caption">
-            <p className="totem-kicker">PRÉVIA DE ENQUADRAMENTO</p>
-            <h1>Sua foto no cenário</h1>
-            <p>Esta é uma prévia. A montagem final ainda não está disponível.</p>
+      {step === "generating" ? (
+        <section className="totem-panel totem-generating" aria-label="Gerando imagem">
+          <div className="totem-progress" role="status" aria-live="polite">
+            <div className="totem-spinner" aria-hidden="true" />
+            <p className="totem-kicker">MAGIA EM ANDAMENTO</p>
+            <h1>Preparando sua lembrança</h1>
+            <p>Isso pode levar alguns instantes.</p>
           </div>
-          <div className="totem-bottom-actions"><button type="button" className="totem-button totem-button-primary" onClick={reset}>Nova foto</button></div>
+          <div className="totem-bottom-actions"><button type="button" className="totem-button totem-button-outline" onClick={() => {
+            generationRef.current?.abort();
+            generationRef.current = null;
+            setStep("review");
+          }}>Cancelar</button></div>
+        </section>
+      ) : null}
+
+      {step === "result" && result ? (
+        <section className="totem-panel totem-result" aria-label="Imagem final">
+          <div className="totem-topbar"><span>SUA LEMBRANÇA DE NATAL</span><span>9:16</span></div>
+          <img className="totem-result-image" src={result.dataUrl} alt="Sua imagem de Natal no globo de neve" />
+          <div className="totem-bottom-actions">
+            <a className="totem-button totem-button-primary" href={result.dataUrl} download={`natal-no-globo.${result.mimeType === "image/jpeg" ? "jpg" : result.mimeType === "image/webp" ? "webp" : "png"}`}>Baixar imagem</a>
+            <button type="button" className="totem-button totem-button-outline" onClick={reset}>Nova foto</button>
+          </div>
         </section>
       ) : null}
     </main>

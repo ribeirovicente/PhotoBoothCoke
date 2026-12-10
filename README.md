@@ -40,7 +40,7 @@ Windows:
 copy server\.env.example server\.env
 ```
 
-`server/.env` is already created for local development with an empty key. Put the real key there. A root `.env.example` documents the same variables.
+Put the real API key in `server/.env`. A root `.env.example` documents the same variables. The default provider is OpenAI.
 
 ## Environment
 
@@ -48,8 +48,13 @@ The server reads `server/.env`.
 
 | Variable | Purpose |
 | --- | --- |
-| `GEMINI_API_KEY` | Gemini API key. Used only on the server. |
-| `GEMINI_IMAGE_MODEL` | Image model id. Default `gemini-3.1-flash-image`. |
+| `IMAGE_PROVIDER` | `openai` by default; set `gemini` for the previous provider. |
+| `OPENAI_API_KEY` | OpenAI project API key. Used only on the server. |
+| `OPENAI_IMAGE_MODEL` | Image edit model. Default `gpt-image-2.6-sunburst`. |
+| `OPENAI_IMAGE_SIZE` | OpenAI output dimensions. Default `864x1536` (9:16); `1152x2048` is also supported. |
+| `OUTPUT_IMAGE_SIZE` | Final local enlargement for OpenAI, default `2K` (1152 × 2048 at 9:16). |
+| `GEMINI_API_KEY` | Only needed when `IMAGE_PROVIDER=gemini`. |
+| `GEMINI_IMAGE_MODEL` | Gemini image model id. Default `gemini-3.1-flash-image`. |
 | `SAVE_OUTPUT_IMAGES` | Save generated portraits under `outputs/YYYY-MM-DD/`. Default `true`. |
 | `SAVE_SOURCE_IMAGES` | Save the original camera photo. Default `false`. Leave this off unless you are debugging. |
 | `PORT` | Server port. Default `3001`. |
@@ -58,6 +63,7 @@ Optional generation settings:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
+| `OPENAI_TIMEOUT_MS` | `120000` | Maximum wait for one OpenAI image edit. |
 | `GEMINI_TIMEOUT_MS` | `120000` | Maximum wait for one Gemini response. |
 | `GEMINI_IMAGE_ASPECT_RATIO` | `5:4` | Matches a 5 by 4 inch landscape print. |
 | `GEMINI_IMAGE_SIZE` | `1K` | Final size of the portrait the guest keeps. `512`, `1K`, `2K`, or `4K`. |
@@ -71,6 +77,8 @@ The client reads `client/.env`.
 | `VITE_API_BASE` | Leave empty in development. The Vite server proxies `/api` to `http://127.0.0.1:3001`. |
 
 Never commit `server/.env` or `client/.env`.
+
+The OpenAI provider uses the Image Edits API. For the snow-globe style it sends the camera photo and `client/public/totem/christmas-scene.webp` as two images. The API generates a 9:16 PNG; the chosen result is enlarged locally to 1152 × 2048 in the totem flow. This generative edit aims to preserve the reference scene, but exact pixel preservation of the plaque requires a later deterministic composition step. Without `OPENAI_API_KEY`, generation reports a configuration error.
 
 ## Start development
 
@@ -151,7 +159,7 @@ A separate [Coca-Cola version](docs/references/christmas-snow-globe-set-9x16-coc
 
 The dedicated Portuguese totem interface is available at `/totem`. On Windows, install Node.js and dependencies as above, run `npm run build`, then `npm run start -w photobooth-server` and open `http://localhost:3001/totem` in Edge or Chrome. Allow the webcam and use full-screen mode (F11) on the portrait touch display. For development, `npm run dev` serves `http://localhost:5173/totem`. Set `VITE_DEVELOPER_MODE=true` in `client/.env` to test the flow with an uploaded image.
 
-The current totem flow is **start → webcam capture → review → framing preview → new session**. The preview is deliberately labeled as unfinished: it overlays the original photo on the fixed scene and is not an export. The next step is person extraction and local 1080 × 1920 composition, so the final image retains the scene and its plaque exactly. See [the totem architecture](docs/totem-windows-architecture.md) for boundaries and validation cases. Revisit the approved image before the public event, as requested.
+The current totem flow is **start → webcam capture → review → OpenAI generation → 9:16 result and download**. One confirmed photo makes one provider request. The result is enlarged locally to 1152 × 2048; that step makes no additional OpenAI call. See [the totem architecture](docs/totem-windows-architecture.md) for boundaries and validation cases. Revisit the approved image before the public event, as requested.
 
 **New session** drops the photos from the page and returns to the start screen.
 
@@ -161,7 +169,11 @@ There is a reserved step between style selection and the camera so payment can b
 
 With `VITE_DEVELOPER_MODE=true`, the camera screen includes **Use Test Image**. Upload the same JPEG more than once to compare prompts without retaking the photo.
 
-## Gemini model
+## Image providers
+
+OpenAI is the default provider. The server calls the [Image Edits API](https://developers.openai.com/api/reference/resources/images/methods/edit) with `gpt-image-2.6-sunburst` and a 9:16 `864x1536` PNG output. For `snow-globe`, it sends the guest photo and the fixed scene as two inputs. Set `IMAGE_PROVIDER=gemini` to use the earlier Gemini implementation instead. API keys stay on the server. The `/totem` interface calls `/api/generate` with `singleResult=true`.
+
+### Gemini fallback
 
 Checked against the official Gemini image generation docs on 5 October 2026:
 
@@ -175,7 +187,7 @@ Documentation: [https://ai.google.dev/gemini-api/docs/image-generation](https://
 
 The model name is read from `GEMINI_IMAGE_MODEL`. Change that variable if Google publishes a replacement. Do not scatter a new model id through the UI.
 
-The server keeps a provider boundary, `ImageGenerationProvider`. `GeminiImageProvider` is the first implementation. Another provider can be added later without rewriting the booth flow.
+The server keeps a provider boundary, `ImageGenerationProvider`, with OpenAI and Gemini implementations.
 
 Style prompts live only on the server, in `server/src/styles/`. The browser sends a style id such as `drag-queen`. Every request is built as:
 
@@ -187,20 +199,18 @@ Style prompts live only on the server, in `server/src/styles/`. The browser send
 
 Identity preservation is the priority for every person in the photo: face, age, hair, and distinguishing features stay, and the number of people stays the same. Clothing, setting, and light change. A group of two, three, or ten is kept as that same group.
 
-One confirmed photo starts three Gemini calls in parallel at the preview size, which is 1K unless you change `GEMINI_PREVIEW_SIZE`. The booth shows those portraits, and the guest picks one. The chosen portrait is then enlarged on this computer to `GEMINI_IMAGE_SIZE` (2K in the local setup). That enlargement does not call Gemini.
+One confirmed photo in the original booth UI starts up to three provider calls in parallel, according to the staff image-count setting. The chosen portrait is enlarged locally to the configured final size; that enlargement does not call the provider again. At the OpenAI default, the generated preview is 864 × 1536 and the local final size is 1152 × 2048.
 
-Three 2K portraits would be about $0.30. Three 1K portraits are about $0.20. Asking Gemini to redraw the winner at 2K would spend the difference again, so the booth does not do that. The local enlargement is a sharp scale-up, not new detail from the model.
-
-## Gemini troubleshooting
+## Generation troubleshooting
 
 The screen shows a short message. The technical reason is printed in the server terminal and, for the browser, in the developer console. Generation attempts are also appended to `server/logs/generations.jsonl` without the photo.
 
 | What you see | What to check |
 | --- | --- |
-| Portrait fails immediately | `GEMINI_API_KEY` is missing or rejected. Create a key in Google AI Studio and restart the server. |
+| Portrait fails immediately | Check `IMAGE_PROVIDER` and its matching `OPENAI_API_KEY` or `GEMINI_API_KEY`, then restart the server. |
 | "isn't included in this API plan" | The key works, but `gemini-3.1-flash-image` has no free-tier quota. Enable billing for that Google AI project at [ai.dev/rate-limit](https://ai.dev/rate-limit), and use an API key created in the billed project. |
 | "The booth is busy" | A real rate limit. Wait, then try again. |
-| "Taking too long" | The request exceeded `GEMINI_TIMEOUT_MS` (default 120 seconds). |
+| "Taking too long" | The request exceeded `OPENAI_TIMEOUT_MS` or `GEMINI_TIMEOUT_MS` (default 120 seconds). |
 | Model errors in the server log | `GEMINI_IMAGE_MODEL` is not a current image model. Confirm the id in the docs linked above. |
 | API shape errors in the server log | Google changed the Interactions API. Update `@google/genai` and follow the current image-editing sample. |
 | No image in the response | The model answered without an image. The server treats that as a failed portrait. |
@@ -208,8 +218,8 @@ The screen shows a short message. The technical reason is printed in the server 
 
 ## Privacy
 
-- The Gemini API key stays in `server/.env`. The browser never receives it. `/api/meta` returns the model name only.
-- The browser sends the photo to `POST /api/generate` on the local server. The server sends it to Gemini.
+- The selected provider's API key stays on the server. The browser never receives it. `/api/meta` returns the model name only.
+- The original booth UI sends the photo to `POST /api/generate` on the local server. The server sends it to the selected provider. For `snow-globe` with OpenAI, it also sends the fixed scene reference.
 - Original photos are not written to disk unless `SAVE_SOURCE_IMAGES=true`.
 - Generated portraits are written to `outputs/YYYY-MM-DD/` when `SAVE_OUTPUT_IMAGES=true`, using random file names.
 - Logs record style, model, variant, duration, timestamp, success, and source resolution. They do not record the image.
@@ -219,7 +229,7 @@ The screen shows a short message. The technical reason is printed in the server 
 
 ```text
 client/     React + TypeScript + Vite booth UI
-server/     Express API, style prompts, Gemini provider
+server/     Express API, style prompts, OpenAI and Gemini providers
 outputs/    Generated portraits, when saving is enabled
 ```
 
@@ -227,6 +237,7 @@ Useful server files:
 
 - `server/src/providers/types.ts` — image provider interface
 - `server/src/providers/geminiImageProvider.ts` — Gemini implementation
+- `server/src/providers/openaiImageProvider.ts` — OpenAI implementation
 - `server/src/styles/styleService.ts` — style lookup and final prompt
 - `server/src/routes/generate.ts` — `POST /api/generate`
 

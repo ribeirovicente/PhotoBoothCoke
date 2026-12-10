@@ -32,7 +32,7 @@ export function createApp() {
 
   app.get("/api/meta", (_req, res) => {
     res.json({
-      model: config.geminiModel,
+      model: config.generationModel,
       imageSize: config.imageSize,
       aspectRatio: config.aspectRatio,
     });

@@ -442,11 +442,11 @@ export const SNOW_GLOBE_PROMPT = `Create a single photorealistic Christmas snow-
 
 Keep the same people together, with their recognizable faces, natural skin, hair, body shapes, visible clothing and approximate pose from the original photograph. Remove the original room or background cleanly. Do not dress them in Santa suits or invent hats, scarves, or other accessories.
 
-Place the people inside one large, clearly visible transparent glass snow globe, centered in the final landscape image. Show them from about the waist up, comfortably large enough to recognize every face, emerging naturally from soft snow inside the globe. Fit the entire group inside the glass without cutting off anyone at its sides. The curved glass must have believable reflections, highlights and refraction, but these must never distort or obscure faces.
+Place the people inside one large, clearly visible transparent glass snow globe, centered in the final portrait image. Show them from about the waist up, comfortably large enough to recognize every face, emerging naturally from soft snow inside the globe. Fit the entire group inside the glass without cutting off anyone at its sides. The curved glass must have believable reflections, highlights and refraction, but these must never distort or obscure faces.
 
 The globe sits on a red wooden base with a red and golden plaque. Surround it with a festive snowy alpine scene: pine trees, distant snowy mountains, green northern lights in a deep blue evening sky, warm string lights, wrapped gifts and a friendly snowman. Add a little snow floating inside the globe and soft snow outside. Keep the globe and the real people as the dominant subject; the decorations are secondary.
 
-Match the people to the scene with warm, realistic light and clean edges. Make this feel like a polished physical snow-globe photograph, not a flat cutout pasted over a background. Compose edge to edge for a 5:4 landscape print. No text, letters, logos, brands or watermarks.`;
+Match the people to the scene with warm, realistic light and clean edges. Make this feel like a polished physical snow-globe photograph, not a flat cutout pasted over a background. Compose edge to edge for a 9:16 portrait print.`;
 
 export const SNOW_GLOBE_PRESERVATION_PROMPT = `For this snow-globe style, create a single photorealistic Christmas snow-globe photograph using the people in the source photo.
 
