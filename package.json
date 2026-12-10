@@ -51,6 +51,12 @@
       "client/public/**/*",
       "node_modules/**/*"
     ],
+    "asarUnpack": [
+      "server/dist/**/*",
+      "client/dist/**/*",
+      "client/public/**/*",
+      "node_modules/**/*"
+    ],
     "extraResources": [
       {
         "from": "server/.env.example",

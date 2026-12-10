@@ -8,7 +8,7 @@ const PORT = 3001;
 let serverProcess;
 
 function appRoot() {
-  return app.isPackaged ? path.join(process.resourcesPath, "app") : path.resolve(__dirname, "..");
+  return app.isPackaged ? path.join(process.resourcesPath, "app.asar.unpacked") : path.resolve(__dirname, "..");
 }
 
 function serverRoot() {
