@@ -17,7 +17,7 @@ services:
       NODE_ENV: production
       PORT: 3000
       PUBLIC_ORIGIN: https://fotos.divergente.tech
-      UPLOAD_TOKEN: ${UPLOAD_TOKEN:?set UPLOAD_TOKEN in the project environment}
+      UPLOAD_TOKEN: ${UPLOAD_TOKEN:-replace-this-with-a-secret-token}
       PHOTO_STORAGE_DIR: /data/photos
     volumes:
       - photo-data:/data/photos
