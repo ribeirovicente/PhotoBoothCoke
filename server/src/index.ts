@@ -1,5 +1,6 @@
 import { createApp } from "./app.js";
 import { config } from "./config.js";
+import { createPhotoShareApp, photoShareBaseUrl } from "./photoShare.js";
 
 const app = createApp();
 const server = app.listen(config.port, "127.0.0.1", () => {
@@ -17,3 +18,7 @@ const server = app.listen(config.port, "127.0.0.1", () => {
 
 server.requestTimeout = config.timeoutMs + 15_000;
 server.headersTimeout = config.timeoutMs + 20_000;
+
+createPhotoShareApp().listen(config.photoSharePort, "0.0.0.0", () => {
+  console.info(`  Photo sharing: ${photoShareBaseUrl() ?? "no local network address detected"}`);
+});

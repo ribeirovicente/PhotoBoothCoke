@@ -107,15 +107,15 @@
 
 .totem-camera-frame, .totem-review-photo {
   position: absolute;
-  top: 30%;
-  left: 15%;
-  width: 70%;
-  height: 40%;
+  top: 26%;
+  left: 18.5%;
+  width: 63%;
+  aspect-ratio: 1;
   overflow: hidden;
-  border: 5px solid rgba(255,255,255,.94);
-  border-radius: 45% 45% 38% 38%;
+  border: 3px solid rgba(255,255,255,.72);
+  border-radius: 50%;
   background: #152c3c;
-  box-shadow: 0 0 0 7px rgba(255,255,255,.18), 0 18px 60px rgba(0,0,0,.38);
+  box-shadow: inset 12px 0 26px rgba(255,255,255,.16), inset -12px 0 26px rgba(255,255,255,.12), 0 18px 50px rgba(0,0,0,.38);
 }
 
 .totem-camera-frame video,
@@ -125,13 +125,6 @@
 }
 
 .totem-camera-frame video { width: 100%; height: 100%; transform: scaleX(-1); }
-.totem-camera-guide {
-  position: absolute;
-  inset: 10%;
-  border: 3px dashed rgba(255,255,255,.66);
-  border-radius: 48%;
-  pointer-events: none;
-}
 
 .totem-countdown, .totem-camera-overlay {
   position: absolute;
@@ -261,17 +254,36 @@
   top: 9%;
   left: 9%;
   width: 82%;
-  height: 66%;
+  height: 49%;
   object-fit: contain;
   background: rgba(5, 26, 42, .88);
   box-shadow: 0 14px 42px rgba(0,0,0,.55);
 }
+.totem-result-image-full { height: 66%; }
+.totem-photo-qr {
+  position: absolute;
+  top: 60%;
+  left: 9%;
+  right: 9%;
+  height: 17%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: .5rem;
+  border-radius: 18px;
+  background: rgba(5, 26, 42, .9);
+  color: #fff;
+  text-align: left;
+}
+.totem-photo-qr img { width: min(15dvh, 132px); height: min(15dvh, 132px); border-radius: 8px; }
+.totem-photo-qr p { max-width: 12rem; margin: 0; font-size: clamp(.85rem, 1.8dvh, 1.3rem); font-weight: 800; }
+.totem-qr-loading { font-size: .8rem; }
 
 @media (max-height: 740px) {
   .totem-heading { top: 9%; padding: .65rem; }
   .totem-heading h1 { font-size: 1.45rem; }
   .totem-heading > p:last-child { font-size: .8rem; }
-  .totem-camera-frame, .totem-review-photo { top: 32%; height: 36%; }
   .totem-notice { top: 68%; }
   .totem-preview-caption { top: 73%; }
 }

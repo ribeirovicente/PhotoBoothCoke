@@ -45,7 +45,7 @@ export function TotemCamera({ onBack, onCaptured }: TotemCameraProps) {
       }
       if (!activeRef.current) return;
       setCountdown(null);
-      const photo = await captureVideoFrame(video, "Webcam do totem");
+      const photo = await captureVideoFrame(video, "Webcam do totem", undefined, 1);
       if (activeRef.current) onCaptured(photo);
     } catch (error) {
       console.error("[totem-capture]", error);
@@ -74,11 +74,10 @@ export function TotemCamera({ onBack, onCaptured }: TotemCameraProps) {
       <header className="totem-heading">
         <p className="totem-kicker">SEU MOMENTO DE NATAL</p>
         <h1>Olhe para a câmera</h1>
-        <p>Fique no centro e deixe um pouco de espaço ao redor do rosto.</p>
+        <p>Fiquem dentro do contorno, com os rostos acima do centro.</p>
       </header>
       <div className="totem-camera-frame">
         <video ref={videoRef} autoPlay muted playsInline aria-label="Imagem ao vivo da webcam" />
-        <div className="totem-camera-guide" aria-hidden="true" />
         {countdown ? <div className="totem-countdown" aria-live="assertive">{countdown}</div> : null}
         {status === "starting" ? <p className="totem-camera-overlay">Iniciando câmera…</p> : null}
       </div>

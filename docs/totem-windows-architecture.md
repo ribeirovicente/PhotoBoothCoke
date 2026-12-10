@@ -1,27 +1,23 @@
 # Totem Windows: arquitetura da experiência
 
-## Objetivo
+## Fluxo do visitante
 
-Executar o fotobooth em um PC Windows com webcam e tela vertical sensível ao toque. A experiência do visitante é: iniciar, enquadrar, fotografar, revisar e visualizar a cena de referência. A saída final aprovada será 9:16, com as pessoas recortadas sobre o cenário fixo e a marca preservada.
+O visitante inicia, fotografa com a webcam, revisa a captura e solicita uma imagem de Natal. O servidor envia a captura e a cena vertical aprovada à OpenAI, recebe uma imagem 9:16 e a amplia localmente para 1152 × 2048. A tela final oferece download direto no totem e um QR code para abrir a foto no celular.
 
-## Limite desta primeira etapa
+## Componentes
 
-Esta etapa cria o front do totem e reutiliza a captura da webcam. A tela final mostra uma **prévia de enquadramento**, com a foto original sobre a cena, sem prometer que o fundo da foto já foi removido. A composição exportável depende de uma etapa posterior de recorte das pessoas e deve substituir essa prévia. A arte atual é provisória para integração; revisar a imagem final com a pessoa responsável antes da operação pública.
+- `/totem`: interface do visitante, servida pelo processo local em `http://127.0.0.1:3001/totem/`.
+- `client/src/totem/TotemApp.tsx`: fluxo de captura, geração, resultado e reinício.
+- `client/src/totem/PhotoQrCode.tsx`: QR code gerado no navegador, sem serviço externo.
+- `server/src/routes/generate.ts`: chamada ao provedor de imagem com a foto e o cenário de referência.
+- `server/src/routes/upscale.ts`: ampliação local, gravação da foto final e retorno do endereço de compartilhamento.
+- `server/src/photoShare.ts`: servidor HTTP separado, somente de leitura, com página móvel, visualização e download da foto.
+- `server/src/services/outputStore.ts`: armazenamento em `outputs/YYYY-MM-DD/` com identificadores aleatórios.
 
-## Organização
+## Rede e acesso
 
-- `/totem`: entrada independente da interface de estilos existente. Funciona no servidor local em `http://localhost:3001/totem` após a compilação, ou no Vite em `http://localhost:5173/totem` durante desenvolvimento.
-- `client/src/totem/TotemApp.tsx`: estados da experiência e reinício de sessão.
-- `client/src/totem/TotemCamera.tsx`: webcam, contagem regressiva e captura. Reutiliza `useCamera` e `captureVideoFrame`.
-- `client/src/styles/totem.css`: layout vertical, áreas de toque e adaptações para telas menores.
-- `docs/references/christmas-snow-globe-set-9x16-coca-cola.png`: referência mestra, provisoriamente aprovada. `client/public/totem/christmas-scene.webp` é a cópia otimizada usada pelo front. O cenário não deve ser refeito pela IA em cada sessão.
+A API do totem escuta apenas em `127.0.0.1:3001`. O servidor de fotos escuta em `0.0.0.0:3002`, sem rotas de geração ou configuração. O QR code usa automaticamente o endereço IPv4 privado de Wi-Fi/Ethernet do Windows. `PHOTO_SHARE_PUBLIC_URL` substitui esse endereço quando necessário; `PHOTO_SHARE_PORT` define a porta do servidor de fotos.
 
-## Próxima integração
+Para baixar pelo celular na rede local, o totem e o celular precisam estar na mesma rede e o firewall do Windows deve permitir entrada TCP na porta de fotos. Para acesso fora da rede, publicar somente o servidor de fotos por um proxy HTTPS e configurar `PHOTO_SHARE_PUBLIC_URL`. A existência do QR code não garante a conectividade externa; testar com um celular antes do evento.
 
-O serviço de recorte receberá a foto capturada e devolverá as pessoas com canal alfa. Um compositor local posicionará o recorte na área central do globo sobre o cenário fixo, exportará PNG 1080 × 1920 e conservará a placa e as bordas do globo. A tela de prévia será substituída pelo resultado exportável. Validar especialmente cabelo, braços, grupos, roupas claras e reflexos do vidro. A chave Gemini só será necessária se a solução de recorte escolhida usar esse provedor.
-
-## Operação no Windows
-
-Usar Chrome ou Edge em tela cheia no endereço local, com permissão de câmera concedida. Manter o servidor Node ativo e impedir suspensão automática do PC durante o evento. O botão de reinício volta à tela inicial e descarta a foto da sessão. Para homologação, usar a webcam real e uma tela vertical com toque; testar também a ausência de câmera e a câmera ocupada.
-
-Com `VITE_DEVELOPER_MODE=true`, a tela de captura permite selecionar entre webcams conectadas e usar uma foto de teste. A escolha da webcam fica salva no navegador.
+Os links são difíceis de adivinhar, mas qualquer pessoa que tenha o link pode abrir a foto. Os arquivos permanecem no disco até a limpeza feita pelo operador. A foto original da webcam não é salva por padrão.

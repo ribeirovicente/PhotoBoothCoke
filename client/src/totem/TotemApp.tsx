@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { GenerateClientError, requestPortraits, upscalePortrait } from "../api/client";
 import type { CapturedPhoto, GeneratedPhoto } from "../types";
 import { TotemCamera } from "./TotemCamera";
+import { PhotoQrCode } from "./PhotoQrCode";
 
 type TotemStep = "welcome" | "camera" | "review" | "generating" | "result";
 
@@ -122,7 +123,8 @@ export function TotemApp() {
       {step === "result" && result ? (
         <section className="totem-panel totem-result" aria-label="Imagem final">
           <div className="totem-topbar"><span>SUA LEMBRANÇA DE NATAL</span><span>9:16</span></div>
-          <img className="totem-result-image" src={result.dataUrl} alt="Sua imagem de Natal no globo de neve" />
+          <img className={`totem-result-image${result.shareUrl ? "" : " totem-result-image-full"}`} src={result.dataUrl} alt="Sua imagem de Natal no globo de neve" />
+          <PhotoQrCode url={result.shareUrl} />
           <div className="totem-bottom-actions">
             <a className="totem-button totem-button-primary" href={result.dataUrl} download={`natal-no-globo.${result.mimeType === "image/jpeg" ? "jpg" : result.mimeType === "image/webp" ? "webp" : "png"}`}>Baixar imagem</a>
             <button type="button" className="totem-button totem-button-outline" onClick={reset}>Nova foto</button>

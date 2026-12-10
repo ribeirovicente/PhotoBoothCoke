@@ -147,10 +147,6 @@ export async function upscalePortrait(photo: GeneratedPhoto, signal: AbortSignal
     throw new GenerateClientError(readErrorCode(isRecord(payload) ? payload.error : undefined));
   }
 
-  if (payload.enlarged !== true) {
-    return photo;
-  }
-
   if (typeof payload.imageBase64 !== "string" || payload.imageBase64.length === 0) {
     throw new GenerateClientError("no_image");
   }
@@ -163,6 +159,7 @@ export async function upscalePortrait(photo: GeneratedPhoto, signal: AbortSignal
     ...photo,
     dataUrl: `data:${mimeType};base64,${payload.imageBase64}`,
     mimeType,
+    shareUrl: typeof payload.shareUrl === "string" && /^https?:\/\//.test(payload.shareUrl) ? payload.shareUrl : undefined,
   };
 }
 

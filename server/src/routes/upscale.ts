@@ -3,6 +3,7 @@ import multer from "multer";
 import { config } from "../config.js";
 import { enlargeImage } from "../images/enlargeImage.js";
 import { validateImage } from "../images/validateImage.js";
+import { photoShareUrl } from "../photoShare.js";
 import { saveGeneratedImage } from "../services/outputStore.js";
 
 export function createUpscaleRouter(): Router {
@@ -19,13 +20,13 @@ export function createUpscaleRouter(): Router {
     try {
       const image = validateImage(req.file);
       const enlarged = await enlargeImage(image.bytes, image.mimeType);
-      if (enlarged.enlarged) {
-        try {
-          await saveGeneratedImage(enlarged.bytes, enlarged.mimeType);
-        } catch (saveError) {
-          const message = saveError instanceof Error ? saveError.message : "Output save failed.";
-          console.error(`[output] ${message}`);
-        }
+      let shareUrl: string | null = null;
+      try {
+        const saved = await saveGeneratedImage(enlarged.bytes, enlarged.mimeType);
+        if (saved) shareUrl = photoShareUrl(saved);
+      } catch (saveError) {
+        const message = saveError instanceof Error ? saveError.message : "Output save failed.";
+        console.error(`[output] ${message}`);
       }
 
       res.setHeader("Cache-Control", "no-store");
@@ -34,6 +35,7 @@ export function createUpscaleRouter(): Router {
         enlarged: enlarged.enlarged,
         imageBase64: enlarged.bytes.toString("base64"),
         mimeType: enlarged.mimeType,
+        shareUrl,
       });
     } catch (error) {
       next(error);

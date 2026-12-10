@@ -120,6 +120,8 @@ export function longEdgeForSize(size: string): number {
 
 export const config = {
   port: readPort("PORT", 3001),
+  photoSharePort: readPort("PHOTO_SHARE_PORT", 3002),
+  photoSharePublicUrl: readString("PHOTO_SHARE_PUBLIC_URL", ""),
   imageProvider,
   openaiApiKey: process.env.OPENAI_API_KEY?.trim() ?? "",
   openaiModel,

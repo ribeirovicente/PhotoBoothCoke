@@ -22,6 +22,7 @@ export interface GeneratedPhoto {
   dataUrl: string;
   mimeType: string;
   metadata: GenerateMetadata;
+  shareUrl?: string;
 }
 
 export interface BoothMeta {

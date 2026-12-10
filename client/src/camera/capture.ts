@@ -12,6 +12,7 @@ export async function captureVideoFrame(
   video: HTMLVideoElement,
   cameraLabel: string,
   corrected?: HTMLCanvasElement | null,
+  aspectRatio = CAPTURE_ASPECT,
 ): Promise<CapturedPhoto> {
   const sourceWidth = video.videoWidth;
   const sourceHeight = video.videoHeight;
@@ -20,8 +21,8 @@ export async function captureVideoFrame(
   }
 
   // Crop the centre of the camera frame to the portrait shape shown on screen.
-  const width = Math.round(Math.min(sourceWidth, sourceHeight * CAPTURE_ASPECT));
-  const height = Math.round(width / CAPTURE_ASPECT);
+  const width = Math.round(Math.min(sourceWidth, sourceHeight * aspectRatio));
+  const height = Math.round(width / aspectRatio);
   const left = Math.round((sourceWidth - width) / 2);
   const top = Math.round((sourceHeight - height) / 2);
 

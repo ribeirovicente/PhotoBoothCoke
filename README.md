@@ -58,6 +58,8 @@ The server reads `server/.env`.
 | `SAVE_OUTPUT_IMAGES` | Save generated portraits under `outputs/YYYY-MM-DD/`. Default `true`. |
 | `SAVE_SOURCE_IMAGES` | Save the original camera photo. Default `false`. Leave this off unless you are debugging. |
 | `PORT` | Server port. Default `3001`. |
+| `PHOTO_SHARE_PORT` | Read-only photo delivery port. Default `3002`; allow inbound TCP on the Windows totem. |
+| `PHOTO_SHARE_PUBLIC_URL` | Optional HTTP(S) origin used by QR codes. If unset, the server uses a private Wi-Fi/Ethernet IPv4 address and `PHOTO_SHARE_PORT`. Set it when there are multiple adapters or a public HTTPS endpoint. |
 
 Optional generation settings:
 
@@ -159,7 +161,11 @@ A separate [Coca-Cola version](docs/references/christmas-snow-globe-set-9x16-coc
 
 The dedicated Portuguese totem interface is available at `/totem`. On Windows, install Node.js and dependencies as above, run `npm run build`, then `npm run start -w photobooth-server` and open `http://localhost:3001/totem` in Edge or Chrome. Allow the webcam and use full-screen mode (F11) on the portrait touch display. For development, `npm run dev` serves `http://localhost:5173/totem`. Set `VITE_DEVELOPER_MODE=true` in `client/.env` to test the flow with an uploaded image.
 
-The current totem flow is **start → webcam capture → review → OpenAI generation → 9:16 result and download**. One confirmed photo makes one provider request. The result is enlarged locally to 1152 × 2048; that step makes no additional OpenAI call. See [the totem architecture](docs/totem-windows-architecture.md) for boundaries and validation cases. Revisit the approved image before the public event, as requested.
+The current totem flow is **start → webcam capture → review → OpenAI generation → 9:16 result, QR code and download**. One confirmed photo makes one provider request. The result is enlarged locally to 1152 × 2048; that step makes no additional OpenAI call. See [the totem architecture](docs/totem-windows-architecture.md) for boundaries and validation cases. Revisit the approved image before the public event, as requested.
+
+The live webcam overlay uses a circular mask sized to fill the snow globe interior, above its red base. The totem captures a square crop that matches this preview; the other photobooth screens retain their 4:5 capture. Ask visitors to keep all faces above the frame center.
+
+The QR code opens a mobile page with the final photo and a download button. The phone and Windows totem must be on the same network when using the automatic local address. Permit inbound TCP `3002` in Windows Firewall and test the QR code on a real phone before the event. The server binds only the read-only photo delivery page to that port; the generation API remains on `127.0.0.1:3001`. If the local address is unavailable, or `SAVE_OUTPUT_IMAGES=false`, the result keeps its direct download button but does not show a QR code. To serve photos over the internet, publish the photo delivery port behind an HTTPS reverse proxy and set `PHOTO_SHARE_PUBLIC_URL` to that public origin. Shared photos remain in `outputs/YYYY-MM-DD/` until the operator removes them; anyone with the unguessable link can download one.
 
 **New session** drops the photos from the page and returns to the start screen.
 
