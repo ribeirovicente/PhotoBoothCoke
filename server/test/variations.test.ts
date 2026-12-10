@@ -31,3 +31,23 @@ test("snow globe keeps the same composition and source clothing in every variati
     assert.doesNotMatch(variationForStyle(style.id, index), /WILD CARD ART DIRECTION/);
   }
 });
+
+test("snow globe prompt preserves the existing Coca-Cola plaque without conflicting brand bans", () => {
+  const style = styleService.getStyleById("snow-globe");
+  assert.ok(style);
+  const prompt = styleService.buildPrompt(style, variationForStyle(style.id, 0));
+  assert.match(prompt, /white Coca-Cola script/);
+  assert.doesNotMatch(prompt, /No logos\.|Do not add branding\.|Change clothing, accessories|Edit the clothes/);
+});
+
+test("snow globe prompt keeps the background continuous through the transparent glass", () => {
+  const style = styleService.getStyleById("snow-globe");
+  assert.ok(style);
+  const prompt = styleService.buildPrompt(style, variationForStyle(style.id, 0));
+  assert.match(prompt, /same background features behind the glass/);
+  assert.match(prompt, /continuous with the scenery immediately outside the globe/);
+  assert.match(prompt, /subtle glass refraction and reflections/);
+  assert.match(prompt, /Do not invent a separate scene inside the globe/);
+  assert.match(prompt, /Only the people, foreground snow and sparse falling snow are inside the glass/);
+  assert.match(prompt, /no extra forest, mountains, aurora sky or miniature landscape inside the globe/);
+});

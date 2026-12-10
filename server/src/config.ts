@@ -103,7 +103,7 @@ export const paths = {
 export const galleryDir = path.resolve(serverRoot, readString("BOOTH_GALLERY_DIR", path.join(path.dirname(paths.settingsFile), "gallery")));
 
 const imageProvider = readChoice("IMAGE_PROVIDER", "openai", IMAGE_PROVIDERS) as "gemini" | "openai";
-const openaiModel = readString("OPENAI_IMAGE_MODEL", "gpt-image-2.6-sunburst");
+const openaiModel = readString("OPENAI_IMAGE_MODEL", "gpt-image-2.6-flare");
 const geminiModel = readString("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image");
 const imageSize = imageProvider === "openai"
   ? readChoice("OUTPUT_IMAGE_SIZE", "2K", IMAGE_SIZES)

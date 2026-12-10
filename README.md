@@ -50,7 +50,7 @@ The server reads `server/.env`.
 | --- | --- |
 | `IMAGE_PROVIDER` | `openai` by default; set `gemini` for the previous provider. |
 | `OPENAI_API_KEY` | OpenAI project API key. Used only on the server. |
-| `OPENAI_IMAGE_MODEL` | Image edit model. Default `gpt-image-2.6-sunburst`. |
+| `OPENAI_IMAGE_MODEL` | Image edit model. Default `gpt-image-2.6-flare` for faster generation. Set `gpt-image-2.6-sunburst` for more detailed edits. |
 | `OPENAI_IMAGE_SIZE` | OpenAI output dimensions. Default `864x1536` (9:16); `1152x2048` is also supported. |
 | `OUTPUT_IMAGE_SIZE` | Final local enlargement for OpenAI, default `2K` (1152 × 2048 at 9:16). |
 | `GEMINI_API_KEY` | Only needed when `IMAGE_PROVIDER=gemini`. |
@@ -171,7 +171,7 @@ With `VITE_DEVELOPER_MODE=true`, the camera screen includes **Use Test Image**. 
 
 ## Image providers
 
-OpenAI is the default provider. The server calls the [Image Edits API](https://developers.openai.com/api/reference/resources/images/methods/edit) with `gpt-image-2.6-sunburst` and a 9:16 `864x1536` PNG output. For `snow-globe`, it sends the guest photo and the fixed scene as two inputs. Set `IMAGE_PROVIDER=gemini` to use the earlier Gemini implementation instead. API keys stay on the server. The `/totem` interface calls `/api/generate` with `singleResult=true`.
+OpenAI is the default provider. The server calls the [Image Edits API](https://developers.openai.com/api/reference/resources/images/methods/edit) with `gpt-image-2.6-flare` and a 9:16 `864x1536` PNG output. This model was selected for the touch totem after local tests with the approved scene; `gpt-image-2.6-sunburst` remains available through `OPENAI_IMAGE_MODEL` when finer detail matters more than speed. For `snow-globe`, it sends the guest photo and the fixed scene as two inputs. Set `IMAGE_PROVIDER=gemini` to use the earlier Gemini implementation instead. API keys stay on the server. The `/totem` interface calls `/api/generate` with `singleResult=true`.
 
 ### Gemini fallback
 
