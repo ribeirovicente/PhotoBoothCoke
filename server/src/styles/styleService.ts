@@ -4,6 +4,7 @@ import {
   FACE_LOCK_PROMPT,
   GROUP_CONSISTENCY_PROMPT,
   OUTPUT_REQUIREMENTS,
+  SNOW_GLOBE_PRESERVATION_PROMPT,
 } from "./prompts.js";
 import { STYLE_CATALOG, type StyleDefinition } from "./catalog.js";
 
@@ -45,6 +46,9 @@ export class StyleService {
     ];
     if (style.id === "drag-queen") {
       parts.push(DRAG_QUEEN_WOMAN_PROMPT);
+    }
+    if (style.id === "snow-globe") {
+      parts.push(SNOW_GLOBE_PRESERVATION_PROMPT);
     }
     return parts.join("\n\n");
   }

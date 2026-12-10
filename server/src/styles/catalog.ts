@@ -2,6 +2,7 @@ import {
   ASTRONAUT_PROMPT,
   CAGE_FIGHTER_PROMPT,
   CHRISTMAS_PROMPT,
+  SNOW_GLOBE_PROMPT,
   CLOWN_PROMPT,
   DARK_FANTASY_PROMPT,
   DRAG_QUEEN_PROMPT,
@@ -116,6 +117,13 @@ export const STYLE_CATALOG: readonly StyleDefinition[] = [
     displayName: "Christmas",
     shortDescription: "A cosy Christmas Eve by the fireplace.",
     prompt: CHRISTMAS_PROMPT,
+    enabled: true,
+  },
+  {
+    id: "snow-globe",
+    displayName: "Christmas Snow Globe",
+    shortDescription: "Your photo inside a magical Christmas snow globe.",
+    prompt: SNOW_GLOBE_PROMPT,
     enabled: true,
   },
   {

@@ -135,6 +135,24 @@ Settings → System → **Minimise app** hides the kiosk Chromium window so staf
 
 **Try another style** always sends the original camera photo again. It does not send the previous AI image, so identity does not drift from one style to the next.
 
+### Christmas snow globe effect
+
+Choose **Christmas Snow Globe** on the style screen to place the people from a webcam photo inside a glass snow globe. The three results keep the globe as the main subject and vary the winter lighting and decorations. The prompt asks Gemini to preserve the visible clothes and approximate poses, keep everyone recognizable, and avoid text or watermarks. The style card uses an original example image in `client/public/examples/snow-globe.webp`; the example is not sent with guest photos.
+
+For a first check, set `VITE_DEVELOPER_MODE=true` in `client/.env`, open the camera screen and use **Use Test Image**. A real generation still needs a billed Gemini API key, and the model may vary how precisely it preserves faces, clothing and group composition. The supplied visual reference is not bundled with the project.
+
+An optional [Christmas set reference](docs/references/christmas-snow-globe-set.png) combines the snow globe with a red-and-white holiday booth, marquee bulbs, flocked garlands, a fireplace, stockings, a tree and wrapped gifts. It contains no people, branding or text, leaving the center of the globe open for a future photo composition. This reference is documentation artwork; the current Gemini request uses the source photo and text prompt only.
+
+A [vertical 9:16 version](docs/references/christmas-snow-globe-set-9x16.png) of the same set is available at 1080 × 1920 pixels for totem screens and Instagram Stories or Reels. It also leaves the globe empty for future photo placement.
+
+A separate [Coca-Cola version](docs/references/christmas-snow-globe-set-9x16-coca-cola.png) keeps the vertical composition, with a red globe base and a white Coca-Cola mark on its front plaque. The unbranded references remain available.
+
+### Windows touch totem frontend
+
+The dedicated Portuguese totem interface is available at `/totem`. On Windows, install Node.js and dependencies as above, run `npm run build`, then `npm run start -w photobooth-server` and open `http://localhost:3001/totem` in Edge or Chrome. Allow the webcam and use full-screen mode (F11) on the portrait touch display. For development, `npm run dev` serves `http://localhost:5173/totem`. Set `VITE_DEVELOPER_MODE=true` in `client/.env` to test the flow with an uploaded image.
+
+The current totem flow is **start → webcam capture → review → framing preview → new session**. The preview is deliberately labeled as unfinished: it overlays the original photo on the fixed scene and is not an export. The next step is person extraction and local 1080 × 1920 composition, so the final image retains the scene and its plaque exactly. See [the totem architecture](docs/totem-windows-architecture.md) for boundaries and validation cases. Revisit the approved image before the public event, as requested.
+
 **New session** drops the photos from the page and returns to the start screen.
 
 There is a reserved step between style selection and the camera so payment can be added later. Printing can be added later from the result actions. Neither is implemented.

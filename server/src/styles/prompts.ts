@@ -438,6 +438,18 @@ Soft depth of field.
 Natural skin.
 No text, cards or banners.`;
 
+export const SNOW_GLOBE_PROMPT = `Create a single photorealistic Christmas snow-globe photograph using the people in the source photo.
+
+Keep the same people together, with their recognizable faces, natural skin, hair, body shapes, visible clothing and approximate pose from the original photograph. Remove the original room or background cleanly. Do not dress them in Santa suits or invent hats, scarves, or other accessories.
+
+Place the people inside one large, clearly visible transparent glass snow globe, centered in the final landscape image. Show them from about the waist up, comfortably large enough to recognize every face, emerging naturally from soft snow inside the globe. Fit the entire group inside the glass without cutting off anyone at its sides. The curved glass must have believable reflections, highlights and refraction, but these must never distort or obscure faces.
+
+The globe sits on a dark wooden base with a red plaque. Surround it with a festive snowy alpine scene: pine trees, distant snowy mountains, green northern lights in a deep blue evening sky, warm string lights, wrapped gifts and a friendly snowman. Add a little snow floating inside the globe and soft snow outside. Keep the globe and the real people as the dominant subject; the decorations are secondary.
+
+Match the people to the scene with warm, realistic light and clean edges. Make this feel like a polished physical snow-globe photograph, not a flat cutout pasted over a background. Compose edge to edge for a 5:4 landscape print. No text, letters, logos, brands or watermarks.`;
+
+export const SNOW_GLOBE_PRESERVATION_PROMPT = `For this snow-globe style, the source people's visible clothing and approximate pose are part of the identity to preserve. Earlier general directions about changing clothing or adding costumes do not apply. Every result must have exactly one transparent snow globe containing all source people, set in the Christmas winter scene. Keep the glass rim and wooden base visible. Keep faces unobstructed and large enough to recognize.`;
+
 export const HALLOWEEN_PROMPT = `Turn the people into playful Halloween characters, such as an elegant vampire, a witch or a wizard.
 
 Use rich, theatrical costumes: high collars, capes, velvet, a pointed hat that leaves the hair visible.

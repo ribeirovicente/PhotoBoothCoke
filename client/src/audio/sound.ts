@@ -146,6 +146,7 @@ export function playStyleCue(styleId: string): void {
     supercar: [220, 440, 660],
     clown: [392, 523, 659, 784],
     christmas: [523, 659, 784, 1046],
+    "snow-globe": [523, 659, 784, 1046],
     halloween: [196, 247, 294],
   };
   const notes = signatures[styleId] ?? [392, 494, 587];

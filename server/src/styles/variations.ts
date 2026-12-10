@@ -23,6 +23,12 @@ No extra people, no missing people and no face swapping.
 Maintain the source people's faces, age, hair, body proportions and count exactly.`,
 ] as const;
 
+const SNOW_GLOBE_VARIATIONS = [
+  "Choice 1 of 3 — CLASSIC SNOW GLOBE. Keep the source people and their clothes very close to the photograph. Use a centered clear glass globe, gentle snowfall, warm lights and a calm alpine night.",
+  "Choice 2 of 3 — AURORA SNOW GLOBE. Keep the same glass globe and the same source people and clothes. Let a richer green aurora and cool blue mountain light contrast with warm fairy lights, without darkening faces.",
+  "Choice 3 of 3 — FESTIVE SNOW GLOBE. Keep the same glass globe and the same source people and clothes. Add more sparkling snow, Christmas lights and colorful gifts around the wooden base, while keeping the group visually dominant and faces clear.",
+] as const;
+
 /**
  * Specific visual storyboards make the Wild Card meaningfully different from the
  * first two photographs. Keep recognizability, body proportions, and group count.
@@ -48,6 +54,9 @@ const WILD_CARD_SCENES: Record<string, string> = {
 };
 
 export function variationForStyle(styleId: string, index: number): string {
+  if (styleId === "snow-globe") {
+    return SNOW_GLOBE_VARIATIONS[index] ?? SNOW_GLOBE_VARIATIONS[0];
+  }
   const variation = PORTRAIT_VARIATIONS[index] ?? PORTRAIT_VARIATIONS[0];
   if (index !== 2) return variation;
   const scene = WILD_CARD_SCENES[styleId] ?? "A celebratory, impossible world with a striking visual twist.";

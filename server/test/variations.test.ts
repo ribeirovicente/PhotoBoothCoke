@@ -19,3 +19,15 @@ test("wildcard prompts have style-specific scenes and keep identities", () => {
   assert.doesNotMatch(variationForStyle("viking", 0), /WILD CARD ART DIRECTION/);
   assert.doesNotMatch(variationForStyle("viking", 1), /WILD CARD ART DIRECTION/);
 });
+
+test("snow globe keeps the same composition and source clothing in every variation", () => {
+  const style = styleService.getStyleById("snow-globe");
+  assert.ok(style);
+  for (let index = 0; index < 3; index += 1) {
+    const prompt = styleService.buildPrompt(style, variationForStyle(style.id, index));
+    assert.match(prompt, /exactly one transparent snow globe/);
+    assert.match(prompt, /visible clothing and approximate pose/);
+    assert.match(prompt, /glass rim and wooden base visible/);
+    assert.doesNotMatch(variationForStyle(style.id, index), /WILD CARD ART DIRECTION/);
+  }
+});

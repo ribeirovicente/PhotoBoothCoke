@@ -121,6 +121,14 @@ export const PHOTO_STYLES: readonly PhotoStyle[] = [
     theme: { from: "#dc2626", to: "#22c55e", ink: "#1a0606" },
   },
   {
+    id: "snow-globe",
+    displayName: "Christmas Snow Globe",
+    shortDescription: "Step inside a snowy Christmas globe.",
+    enabled: true,
+    thumbnail: "/examples/snow-globe.webp",
+    theme: { from: "#0b4665", to: "#32b892", ink: "#041722" },
+  },
+  {
     id: "halloween",
     displayName: "Halloween",
     shortDescription: "Spooky fun in the pumpkin patch.",
