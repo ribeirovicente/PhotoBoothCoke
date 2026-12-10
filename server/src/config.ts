@@ -6,7 +6,8 @@ const serverRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".
 const repoRoot = path.resolve(serverRoot, "..");
 
 // Explicit kiosk configuration wins over keys inherited from another Windows process.
-dotenv.config({ path: path.join(serverRoot, ".env"), override: true });
+// The Electron build points this at a writable per-user file outside app.asar.
+dotenv.config({ path: process.env.KIOSK_ENV_FILE?.trim() || path.join(serverRoot, ".env"), override: true });
 
 const ASPECT_RATIOS = new Set([
   "1:1",

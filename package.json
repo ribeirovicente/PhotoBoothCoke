@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "AI photobooth MVP: webcam capture to Gemini image transformation.",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "concurrently -k -n server,client -c cyan,magenta npm:dev:server npm:dev:client",
     "dev:server": "npm run dev -w photobooth-server",
@@ -11,10 +12,21 @@
     "build": "npm run build -w photobooth-server && npm run build -w photobooth-client",
     "predev": "node scripts/generate-samples.mjs",
     "prebuild": "node scripts/generate-samples.mjs",
-    "test": "node scripts/generate-samples.mjs && node --import tsx --test server/test/*.test.ts && npm test --prefix photo-service"
+    "test": "node scripts/generate-samples.mjs && node --import tsx --test server/test/*.test.ts && npm test --prefix photo-service",
+    "build:windows": "npm run build && electron-builder --win nsis portable"
   },
   "devDependencies": {
-    "concurrently": "^10.0.5"
+    "concurrently": "^10.0.5",
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  },
+  "dependencies": {
+    "@google/genai": "^2.27.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "multer": "^2.4.0",
+    "sharp": "^0.35.5"
   },
   "workspaces": [
     "client",
@@ -22,5 +34,38 @@
   ],
   "engines": {
     "node": ">=22"
+  },
+  "build": {
+    "appId": "tech.divergente.cocacolanatal",
+    "productName": "Coca-Cola Natal Totem",
+    "artifactName": "Coca-Cola-Natal-Totem-${version}-${arch}.${ext}",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json",
+      "server/dist/**/*",
+      "server/package.json",
+      "client/dist/**/*",
+      "client/public/**/*",
+      "node_modules/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "server/.env.example",
+        "to": "server/.env.example"
+      }
+    ],
+    "win": {
+      "target": ["nsis", "portable"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Coca-Cola Natal Totem"
+    }
   }
 }

@@ -10,6 +10,10 @@ outputs/**
 photo-service/photos/**
 server/logs/**
 !server/logs/.gitkeep
+release*/
+builder*.log
+portable.log
+client/public/sounds/generated/
 .DS_Store
 Thumbs.db
 *.local
