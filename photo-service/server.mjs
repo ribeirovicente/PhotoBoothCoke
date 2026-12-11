@@ -51,8 +51,31 @@ async function readBody(req) {
   return Buffer.concat(chunks);
 }
 
-function page(photoPath) {
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sua foto de Natal</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#071d2a;color:white;font-family:system-ui,sans-serif;text-align:center}main{width:min(92vw,480px);padding:24px 0}h1{font-size:1.5rem}img{display:block;max-width:100%;max-height:75vh;margin:20px auto;border-radius:12px}a{display:block;padding:16px;border-radius:999px;background:#cf102d;color:white;font-weight:700;text-decoration:none}</style></head><body><main><h1>Sua lembrança de Natal</h1><img src="${photoPath}/image" alt="Sua foto no globo de neve"><a href="${photoPath}/download">Baixar foto</a></main></body></html>`;
+function page(photoPath, extension, nonce) {
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sua foto de Natal</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#071d2a;color:white;font-family:system-ui,sans-serif;text-align:center}main{width:min(92vw,480px);padding:24px 0}h1{font-size:1.5rem}img{display:block;max-width:100%;max-height:75vh;margin:20px auto;border-radius:12px}a,button{display:block;box-sizing:border-box;width:100%;padding:16px;border:0;border-radius:999px;background:#cf102d;color:white;font:700 1rem system-ui,sans-serif;text-decoration:none;cursor:pointer}button[hidden]{display:none}a{margin-top:12px}p{font-size:.9rem}</style></head><body><main><h1>Sua lembrança de Natal</h1><img src="${photoPath}/image" alt="Sua foto no globo de neve"><button id="share-photo" type="button" hidden>Salvar na galeria</button><p id="share-help" aria-live="polite">No iPhone, escolha “Salvar Imagem” após tocar no botão.</p><a href="${photoPath}/download">Baixar foto</a></main><script nonce="${nonce}">
+const button = document.getElementById("share-photo");
+const help = document.getElementById("share-help");
+if (navigator.share && navigator.canShare) {
+  fetch("${photoPath}/image").then(response => {
+    if (!response.ok) throw new Error("Photo unavailable");
+    return response.blob();
+  }).then(blob => {
+    const file = new File([blob], "natal-no-globo.${extension}", { type: "${MIME_TYPES.get(extension)}" });
+    if (!navigator.canShare({ files: [file] })) {
+      help.textContent = "Use Baixar foto para salvar a imagem.";
+      return;
+    }
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      navigator.share({ files: [file], title: "Sua foto de Natal" }).catch(error => {
+        if (error.name !== "AbortError") help.textContent = "Não foi possível compartilhar. Use Baixar foto.";
+      });
+    });
+  }).catch(() => { help.textContent = "Use Baixar foto para salvar a imagem."; });
+} else {
+  help.textContent = "Use Baixar foto para salvar a imagem.";
+}
+</script></body></html>`;
 }
 
 export function createPhotoService({ publicOrigin, uploadToken, storageDir }) {
@@ -106,8 +129,9 @@ export function createPhotoService({ publicOrigin, uploadToken, storageDir }) {
         throw error;
       }
       if (!action) {
-        res.setHeader("Content-Security-Policy", "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'");
-        return send(res, 200, page(pathname), "text/html; charset=utf-8");
+        const nonce = randomUUID();
+        res.setHeader("Content-Security-Policy", `default-src 'none'; img-src 'self'; connect-src 'self'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'`);
+        return send(res, 200, page(pathname, extension, nonce), "text/html; charset=utf-8");
       }
       if (action === "download") res.setHeader("Content-Disposition", `attachment; filename="natal-no-globo.${extension}"`);
       return send(res, 200, bytes, MIME_TYPES.get(extension));
